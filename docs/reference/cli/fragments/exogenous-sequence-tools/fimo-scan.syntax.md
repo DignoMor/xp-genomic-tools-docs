@@ -3,7 +3,7 @@
 Parser-derived invocation for `ExogenousSequenceTools fimo_scan`:
 
 ```text
-ExogenousSequenceTools fimo_scan [-h] --fasta FASTA --motif_file MOTIF_FILE --output_header OUTPUT_HEADER [--binary BINARY] [--reverse_complement REVERSE_COMPLEMENT]
+ExogenousSequenceTools fimo_scan [-h] --fasta FASTA --motif_file MOTIF_FILE --output_header OUTPUT_HEADER [--binary BINARY] [--reverse_complement REVERSE_COMPLEMENT] [--background BACKGROUND] [--motif_pseudocount MOTIF_PSEUDOCOUNT]
 ```
 
 ### Options
@@ -15,3 +15,5 @@ ExogenousSequenceTools fimo_scan [-h] --fasta FASTA --motif_file MOTIF_FILE --ou
 | `--output_header` | yes | `inapplicable` | inapplicable | `none` | no | Path prefix for output tracks. |
 | `--binary` | no | `inapplicable` | inapplicable | `none` | no | Path to the FIMO executable (default: fimo on PATH). |
 | `--reverse_complement` | no | `str2bool` | inapplicable | `False` | no | Use false for a forward-only scan (default: false). |
+| `--background` | no | `inapplicable` | inapplicable | `motif_file` | no | Select motif_file (default), uniform, or a MEME background file path. |
+| `--motif_pseudocount` | no | `float` | inapplicable | `0.1` | no | Finite nonnegative motif pseudocount passed to FIMO (default: 0.1). |

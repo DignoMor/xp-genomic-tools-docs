@@ -53,8 +53,12 @@ the aligned release source:
 
 ## Parameters
 
-`MemeMotif(file_path=None)` accepts an optional MEME path; `None` creates an
-empty collection. `add_motif` requires motif metadata keys and a PWM array.
+`MemeMotif(file_path=None, *, require_background=True)` accepts an optional
+MEME path. Use `None` to create an empty collection. Pass
+`require_background=False` to load motifs with an omitted background section.
+`get_bg_freq()` then returns `None` when the file omits that section.
+Set frequencies with `set_bg_freq` before writing such a collection.
+`add_motif` requires motif metadata keys and a PWM array.
 Scoring methods accept sequence strings, PWM arrays, alphabet, background, and
 optional strand or reverse-complement flags.
 

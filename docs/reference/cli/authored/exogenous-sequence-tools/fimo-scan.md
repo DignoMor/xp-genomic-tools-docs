@@ -19,7 +19,7 @@ with `--motif_file`, and an output path prefix with `--output_header`.
 ## Types
 
 The input and output arguments are paths. `--reverse_complement` accepts a
-boolean.
+boolean. `--motif_pseudocount` accepts a finite, nonnegative number.
 
 ## Shapes
 
@@ -32,19 +32,31 @@ last complete motif window contain `NaN` in both tracks.
 
 ## Defaults
 
-The command finds `fimo` on `PATH` and reports its version. It supplies FIMO with
-the original MEME probabilities, motif-file background, and a motif pseudocount
-of `0.1`.
+The command finds `fimo` on `PATH` and reports its version. The default
+`--background motif_file` selects the frequencies declared in the motif file.
+The default `--motif_pseudocount` is `0.1`.
 
 ## Choices
 
 Use `--binary /path/to/fimo` to select an executable. Use the default
 `--reverse_complement false` for a forward scan.
 
+Use `--background uniform` to assign each DNA base frequency `0.25`, or pass
+a path, such as `--background sample.bg`. Supply a MEME Suite background model
+with frequencies for uppercase `A`, `C`, `G`, and `T`. FIMO uses the single-base
+frequencies from the file.
+[MEME Suite background model format](https://meme-suite.org/meme/doc/bfile-format.html)
+
+Use `--motif_pseudocount` to change the pseudocount that FIMO applies to the
+original MEME probabilities. FIMO weights the pseudocount for each base by
+that base's background frequency.
+[FIMO scoring options](https://meme-suite.org/meme/doc/fimo.html)
+
 ## Constraints
 
 Use unambiguous DNA with unique FASTA sequence IDs and a common sequence length.
-Use MEME DNA motifs with a background frequency declaration.
+When the motif file omits background frequencies, supply `--background uniform`
+or a background file.
 
 ## Outputs
 
@@ -53,6 +65,9 @@ For output prefix `run` and motif `M1`, the forward tracks are
 `run.manifest.json` records FIMO's version and invocation, input background,
 pseudocount, strand, sequence IDs, motif IDs and widths, verified window
 counts, and track filenames relative to the manifest.
+The background `source` is `motif_file`, `uniform`, or `file`.
+`input_frequencies` records the selected frequencies before FIMO applies its
+scoring rules.
 
 ## Ordering
 
@@ -99,6 +114,9 @@ letter-probability matrix: alength= 4 w= 3 nsites= 8 E= 1e-4
 ```sh
 ExogenousSequenceTools fimo_scan --fasta candidate.fa --motif_file motif.meme --output_header run
 ```
+
+To select a uniform background and a different pseudocount, add
+`--background uniform --motif_pseudocount 0.5`.
 
 The motif has width three, so row zero contains scores and p-values at
 columns zero, one, and two. Both tracks contain `NaN` at columns three and
