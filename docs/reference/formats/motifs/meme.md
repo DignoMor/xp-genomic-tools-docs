@@ -18,7 +18,10 @@ Supported files include:
 - `MEME version …`
 - `ALPHABET=…` declaring the motif alphabet in file order
 - `strands: …` declaring searchable strands
-- `Background letter frequencies` header and one frequency line aligned to the alphabet
+- `Background letter frequencies` header and one frequency line aligned to the
+  alphabet. Pass `require_background=False` to `MemeMotif` to read a file
+  without this block. For `fimo_scan`, select `--background uniform` or a
+  background file path when the motif file omits it.
 - Per motif: `MOTIF <name>`, `letter-probability matrix:` header (`alength`, `w`,
   `nsites`, `E`), then exactly `w` probability rows of `alength` values
 - After a complete PWM, zero or one optional input-only `URL` record (`URL` plus
@@ -63,8 +66,8 @@ of scope.
 ## Outputs
 
 Parsed in-memory motifs or compatible MEME text via `write_meme_file` to a path
-or text stream. Canonical writers omit parsed URL records and use six-decimal
-PWM rows.
+or text stream. Canonical writers include background frequencies and use
+six-decimal PWM rows. Parsed URL records are omitted.
 
 ## Ordering
 

@@ -96,9 +96,12 @@ scan output. The directory containing the output prefix must exist.
 
 Missing required flags trigger an argparse error. A missing or failing FIMO
 executable or malformed, duplicate, or unexpected hits cause the command to
-fail before publishing new files. A missing result at any expected valid
-window on either requested strand also fails the run. Output paths must differ
-from the input paths, including the selected background file.
+fail before publishing new files. The command checks each reported matched
+sequence against the FASTA window in the hit's strand orientation. The check
+also applies to hits at windows containing U, which are discarded. A missing
+result at any expected valid window on either requested strand also fails the
+run. Output paths must differ from the input paths, including the selected
+background file.
 
 ## Example
 
