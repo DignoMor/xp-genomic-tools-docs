@@ -49,7 +49,7 @@ def exogenous_nav() -> str:
         lines.append(f"                  - Overview: reference/cli/{_page_ref(tool, group)}")
         for path in sorted(p for p in tool.invocable_paths if p.startswith(group + " ")):
             lines.append(f"                  - {path}: reference/cli/{_page_ref(tool, path)}")
-    for path in ("mutagenesis", "print_stat", "motif_search", "onehot"):
+    for path in ("mutagenesis", "print_stat", "motif_search", "fimo_scan", "onehot"):
         lines.append(f"              - {path}: reference/cli/{_page_ref(tool, path)}")
     return "\n".join(lines)
 

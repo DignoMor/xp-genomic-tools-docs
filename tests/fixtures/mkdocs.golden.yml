@@ -165,6 +165,7 @@ nav:
           - mutagenesis: reference/cli/exogenous-sequence-tools/mutagenesis.md
           - print_stat: reference/cli/exogenous-sequence-tools/print-stat.md
           - motif_search: reference/cli/exogenous-sequence-tools/motif-search.md
+          - fimo_scan: reference/cli/exogenous-sequence-tools/fimo-scan.md
           - onehot: reference/cli/exogenous-sequence-tools/onehot.md
       - MotifTools:
           - Overview: reference/cli/motif-tools/index.md

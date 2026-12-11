@@ -22,7 +22,7 @@ Ordered exogenous FASTA libraries with synthetic BED3 coordinates: assemble adap
 
 - Canonical landing: [`ExogenousSequenceTools`](exogenous-sequence-tools/index.md)
 - Search terms: `ExogenousSequenceTools`, `exogenous-sequence-tools`
-- Top-level command groups: `assemble`, `gen_track`, `motif_search`, `mutagenesis`, `onehot`, `print_stat`, `track_dim_reduction`
+- Top-level command groups: `assemble`, `fimo_scan`, `gen_track`, `motif_search`, `mutagenesis`, `onehot`, `print_stat`, `track_dim_reduction`
 
 ## Motif-centric: `MotifTools`
 

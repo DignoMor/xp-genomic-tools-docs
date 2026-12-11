@@ -222,24 +222,23 @@ def _assemble_landing_page(
         if "## Legacy heading anchors" not in body:
             body = f"{body.rstrip()}\n\n{render_legacy_anchors(tool)}"
     elif "## Command index" not in body:
-        top_level = sorted(
-            {path.split()[0] for path in tool.documented_paths if path != "(root)"}
-        )
         lines = ["## Command index", ""]
-        for command in top_level:
-            if command in tool.group_paths:
-                lines.extend(
-                    [
-                        f"### `{command}`",
-                        "",
-                        f"Group landing: [{command}]({parser_path_to_slug(command)}.md).",
-                        "",
-                        _group_child_links(tool, command),
-                        "",
-                    ]
-                )
-            else:
-                lines.append(f"- [`{command}`]({parser_path_to_slug(command)}.md)")
+        lines.extend(
+            f"- [`{command}`]({parser_path_to_slug(command)}.md)"
+            for command in sorted(tool.invocable_paths)
+            if " " not in command
+        )
+        for group in sorted(tool.group_paths):
+            lines.extend(
+                [
+                    "",
+                    f"### `{group}`",
+                    "",
+                    f"Group landing: [{group}]({parser_path_to_slug(group)}.md).",
+                    "",
+                    _group_child_links(tool, group),
+                ]
+            )
         body = f"{body.rstrip()}\n\n" + "\n".join(lines).rstrip() + "\n"
     if "## Exact command paths" not in body:
         body = f"{body.rstrip()}\n\n{render_exact_path_index(tool)}"

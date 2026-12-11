@@ -187,6 +187,7 @@ EXOGENOUS_SEQUENCE_TOOLS = ToolRegistry(
             "track_dim_reduction argmin",
             "print_stat",
             "motif_search",
+            "fimo_scan",
             "onehot",
         }
     ),

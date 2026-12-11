@@ -5,6 +5,7 @@
     "assemble combine",
     "assemble concat",
     "assemble reverse_complement",
+    "fimo_scan",
     "gen_track single_loc",
     "motif_search",
     "mutagenesis",
@@ -73,6 +74,13 @@
       "symbols": [
         "assemble reverse_complement",
         "reverse_complement"
+      ]
+    },
+    {
+      "path": "reference/cli/exogenous-sequence-tools/fimo-scan",
+      "symbols": [
+        "fimo_scan",
+        "fimo_scan"
       ]
     },
     {

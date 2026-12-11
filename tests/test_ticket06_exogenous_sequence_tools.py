@@ -23,7 +23,7 @@ class Ticket06ExogenousSequenceToolsReferenceTest(unittest.TestCase):
             "mutagenesis", "gen_track single_loc",
             "track_dim_reduction max", "track_dim_reduction argmax",
             "track_dim_reduction min", "track_dim_reduction argmin",
-            "print_stat", "motif_search", "onehot",
+            "print_stat", "motif_search", "fimo_scan", "onehot",
         }
         self.assertEqual(set(inventory["commands"]), expected)
         self.assertNotIn("parser_reference", inventory)

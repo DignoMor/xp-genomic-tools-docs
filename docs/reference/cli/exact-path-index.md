@@ -10,6 +10,7 @@ Every installed console script, invocable command path, and non-invocable comman
 | `ExogenousSequenceTools assemble combine` | [assemble combine](exogenous-sequence-tools/assemble/combine.md) |
 | `ExogenousSequenceTools assemble concat` | [assemble concat](exogenous-sequence-tools/assemble/concat.md) |
 | `ExogenousSequenceTools assemble reverse_complement` | [assemble reverse_complement](exogenous-sequence-tools/assemble/reverse-complement.md) |
+| `ExogenousSequenceTools fimo_scan` | [fimo_scan](exogenous-sequence-tools/fimo-scan.md) |
 | `ExogenousSequenceTools gen_track` | [gen_track](exogenous-sequence-tools/gen-track.md) |
 | `ExogenousSequenceTools gen_track single_loc` | [gen_track single_loc](exogenous-sequence-tools/gen-track/single-loc.md) |
 | `ExogenousSequenceTools motif_search` | [motif_search](exogenous-sequence-tools/motif-search.md) |
