@@ -27,8 +27,10 @@ Each NumPy array has shape `(N, L)` for `N` FASTA records of length `L`.
 
 ## Dtypes
 
-Score and p-value tracks contain floating-point values. Positions beyond the
-last complete motif window contain `NaN` in both tracks.
+Score and p-value tracks contain floating-point values. A valid window contains
+only A, C, G, and T in either case. Windows containing any other letter, including
+U, and positions beyond the last complete motif window contain `NaN` in both
+tracks. A record with no valid windows has an all-`NaN` row.
 
 ## Defaults
 
@@ -43,8 +45,10 @@ Use `--binary /path/to/fimo` to select an executable. Use the default
 
 ## Constraints
 
-Use unambiguous DNA with unique FASTA sequence IDs and a common sequence length.
-Use MEME DNA motifs with a background frequency declaration.
+Use FASTA records with unique IDs and a common sequence length. The first
+whitespace-delimited part of each header is the record ID. Use MEME DNA
+motifs with unique IDs, a background frequency declaration, and motif IDs
+without path separators.
 
 ## Outputs
 
@@ -57,7 +61,8 @@ counts, and track filenames relative to the manifest.
 ## Ordering
 
 Rows follow FASTA input order. Column `i` identifies the zero-based left
-edge of a window on the input sequence.
+edge of a window on the input sequence, including for coordinate-like FASTA
+IDs. Manifest motif entries follow the MEME file order.
 
 ## Side effects
 
@@ -67,8 +72,9 @@ scan output. The directory containing the output prefix must exist.
 ## Failures
 
 Missing required flags trigger an argparse error. The command rejects
-`--reverse_complement true`. A missing or failing FIMO executable produces an
-error before the command publishes output.
+`--reverse_complement true`. A missing or failing FIMO executable or
+incomplete, malformed, duplicate, or unexpected hits cause the command
+to fail before publishing new files.
 
 ## Example
 
@@ -77,6 +83,8 @@ Save the following as `candidate.fa` and `motif.meme`, respectively.
 ```fasta
 >candidate_A
 AACGT
+>candidate_B
+AANGT
 ```
 
 ```text
@@ -103,6 +111,8 @@ ExogenousSequenceTools fimo_scan --fasta candidate.fa --motif_file motif.meme --
 The motif has width three, so row zero contains scores and p-values at
 columns zero, one, and two. Both tracks contain `NaN` at columns three and
 four. In FIMO 5.5.7, `pvalue[0, 2]` is `1.0` for the `CGT` window.
+Every complete window in `candidate_B` overlaps `N`, so row one is all `NaN`
+in both tracks. The manifest records three expected and three observed windows.
 
 ```python
 import json
@@ -112,8 +122,12 @@ import numpy as np
 
 manifest_path = Path("run.manifest.json")
 manifest = json.loads(manifest_path.read_text())
-plus = manifest["motifs"][0]["tracks"]["plus"]
+motif = manifest["motifs"][0]
+plus = motif["tracks"]["plus"]
 score = np.load(manifest_path.parent / plus["score"])
 pvalue = np.load(manifest_path.parent / plus["pvalue"])
-print(manifest["sequence_ids_in_row_order"][0], score[0, 2], pvalue[0, 2])
+print(manifest["sequence_ids_in_row_order"])  # ['candidate_A', 'candidate_B']
+print(motif["expected_windows_per_strand"], plus["observed_windows"])  # 3 3
+print(score[0, 2], pvalue[0, 2])
+print(np.isnan(pvalue[1]).all())  # True
 ```
