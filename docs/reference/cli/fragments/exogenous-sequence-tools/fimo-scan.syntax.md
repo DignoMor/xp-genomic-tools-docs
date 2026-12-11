@@ -14,6 +14,6 @@ ExogenousSequenceTools fimo_scan [-h] --fasta FASTA --motif_file MOTIF_FILE --ou
 | `--motif_file` | yes | `inapplicable` | inapplicable | `none` | no | Path to the DNA MEME motif file. |
 | `--output_header` | yes | `inapplicable` | inapplicable | `none` | no | Path prefix for output tracks. |
 | `--binary` | no | `inapplicable` | inapplicable | `none` | no | Path to the FIMO executable (default: fimo on PATH). |
-| `--reverse_complement` | no | `str2bool` | inapplicable | `False` | no | Use false for a forward-only scan (default: false). |
+| `--reverse_complement` | no | `str2bool` | inapplicable | `False` | no | Scan both strands with true, or forward only with false (default: false). |
 | `--background` | no | `inapplicable` | inapplicable | `motif_file` | no | Select motif_file (default), uniform, or a MEME background file path. |
 | `--motif_pseudocount` | no | `float` | inapplicable | `0.1` | no | Finite nonnegative motif pseudocount passed to FIMO (default: 0.1). |

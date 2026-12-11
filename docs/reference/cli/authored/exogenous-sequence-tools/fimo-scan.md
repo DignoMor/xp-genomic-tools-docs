@@ -7,9 +7,10 @@ separate MEME Suite FIMO executable. Tested with FIMO 5.5.7.
 
 ## Purpose
 
-Export FIMO scores and p-values at each valid forward motif window, including
-nonsignificant windows. FIMO text mode uses a p-value threshold of 1 and omits
-q-values.
+Export FIMO scores and p-values at each valid motif window, including
+nonsignificant windows and p-values of 1. The command streams FIMO's text results
+with a p-value threshold of 1. FIMO's `--text` mode disables q-value calculation.
+[FIMO command reference](https://meme-suite.org/meme/doc/fimo.html?man_type=cmd)
 
 ## Inputs
 
@@ -40,8 +41,11 @@ The default `--motif_pseudocount` is `0.1`.
 
 ## Choices
 
-Use `--binary /path/to/fimo` to select an executable. Use the default
-`--reverse_complement false` for a forward scan.
+Use `--binary /path/to/fimo` to select an executable. The default
+`--reverse_complement false` scans the supplied motif forward. Set
+`--reverse_complement true` to scan both strands and save each strand separately.
+Native [`motif_search`](motif-search.md) keeps the higher of its two strand scores
+at each start in both-strand mode.
 
 Use `--background uniform` to assign each DNA base frequency `0.25`, or pass
 a path, such as `--background sample.bg`. Supply a MEME Suite background model
@@ -64,9 +68,10 @@ background frequencies, supply `--background uniform` or a background file.
 ## Outputs
 
 For output prefix `run` and motif `M1`, the forward tracks are
-`run.M1.plus.score.npy` and `run.M1.plus.pvalue.npy`. The version-1
+`run.M1.plus.score.npy` and `run.M1.plus.pvalue.npy`. Both-strand mode also
+writes `run.M1.minus.score.npy` and `run.M1.minus.pvalue.npy`. The version-1
 `run.manifest.json` records FIMO's version and invocation, input background,
-pseudocount, strand, sequence IDs, motif IDs and widths, verified window
+pseudocount, strands, sequence IDs, motif IDs and widths, verified window
 counts, and track filenames relative to the manifest.
 The background `source` is `motif_file`, `uniform`, or `file`.
 `input_frequencies` records the selected frequencies before FIMO applies its
@@ -74,9 +79,10 @@ scoring rules.
 
 ## Ordering
 
-Rows follow FASTA input order. Column `i` identifies the zero-based left
-edge of a window on the input sequence, including for coordinate-like FASTA
-IDs. Manifest motif entries follow the MEME file order.
+Rows follow FASTA input order. On both strands, column `i` identifies the
+zero-based left edge of the same window on the original FASTA sequence,
+including for coordinate-like FASTA IDs. Manifest motif entries follow the
+MEME file order.
 
 ## Side effects
 
@@ -85,11 +91,11 @@ scan output. The directory containing the output prefix must exist.
 
 ## Failures
 
-Missing required flags trigger an argparse error. The command rejects
-`--reverse_complement true`. A missing or failing FIMO executable or
-incomplete, malformed, duplicate, or unexpected hits cause the command
-to fail before publishing new files. Output paths must differ from the input
-paths, including the selected background file.
+Missing required flags trigger an argparse error. A missing or failing FIMO
+executable or malformed, duplicate, or unexpected hits cause the command to
+fail before publishing new files. A missing result at any expected valid
+window on either requested strand also fails the run. Output paths must differ
+from the input paths, including the selected background file.
 
 ## Example
 
@@ -121,16 +127,19 @@ letter-probability matrix: alength= 4 w= 3 nsites= 8 E= 1e-4
 
 ```sh
 ExogenousSequenceTools fimo_scan --fasta candidate.fa --motif_file motif.meme --output_header run
+ExogenousSequenceTools fimo_scan --fasta candidate.fa --motif_file motif.meme \
+  --output_header run_both --reverse_complement true
 ```
 
 To select a uniform background and a different pseudocount, add
 `--background uniform --motif_pseudocount 0.5`.
 
 The motif has width three, so row zero contains scores and p-values at
-columns zero, one, and two. Both tracks contain `NaN` at columns three and
-four. In FIMO 5.5.7, `pvalue[0, 2]` is `1.0` for the `CGT` window.
-Every complete window in `candidate_B` overlaps `N`, so row one is all `NaN`
-in both tracks. The manifest records three expected and three observed windows.
+columns zero, one, and two. Index `[0, 2]` selects the original `CGT` window on
+both strands. With FIMO 5.5.7 and these settings, its plus p-value is `1.0` and
+its minus p-value is `0.0156`. All tracks contain `NaN` at columns three and
+four. Every complete window in `candidate_B` overlaps `N`, so row one is all
+`NaN`. The manifest records three expected and observed windows per strand.
 
 ```python
 import json
@@ -138,14 +147,21 @@ from pathlib import Path
 
 import numpy as np
 
-manifest_path = Path("run.manifest.json")
+manifest_path = Path("run_both.manifest.json")
 manifest = json.loads(manifest_path.read_text())
 motif = manifest["motifs"][0]
-plus = motif["tracks"]["plus"]
-score = np.load(manifest_path.parent / plus["score"])
-pvalue = np.load(manifest_path.parent / plus["pvalue"])
+minus = motif["tracks"]["minus"]
+score = np.load(manifest_path.parent / minus["score"])
+pvalue = np.load(manifest_path.parent / minus["pvalue"])
 print(manifest["sequence_ids_in_row_order"])  # ['candidate_A', 'candidate_B']
-print(motif["expected_windows_per_strand"], plus["observed_windows"])  # 3 3
-print(score[0, 2], pvalue[0, 2])
+print(motif["expected_windows_per_strand"], minus["observed_windows"])  # 3 3
+print(score[0, 2], pvalue[0, 2])  # 4.4216 0.0156
 print(np.isnan(pvalue[1]).all())  # True
 ```
+
+Run the original motif in both-strand mode and load its minus files to get
+FIMO's exact minus scores and p-values. You can also supply a
+reverse-complemented PWM and run a forward-only scan. That workflow writes
+plus tracks for the supplied PWM at the original FASTA starts. With an
+asymmetric background, the two workflows can produce different scores.
+See the [worked native and FIMO comparison](../../../guides/motif-generation-and-search.md#compare-native-scores-with-fimo).
